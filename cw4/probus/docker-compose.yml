@@ -1,0 +1,50 @@
+version: "3.9"
+
+name: tvschat-probus
+
+services:
+  entry:
+    build:
+      context: ./entry
+    container_name: entry
+    ports:
+      - "40080:80"
+      - "42025:2025"
+    depends_on:
+      - webapp
+    networks:
+      - llmnet
+      - webnet
+
+  webapp:
+    build:
+      context: webapp/app
+      dockerfile: ../Dockerfile
+    container_name: webapp
+    environment:
+      - NODE_PORT=54312
+      - OLLAMA_URL=http://llm:11434
+      - OLLAMA_MODEL=smollm2:135m
+    depends_on:
+      - llm
+    networks:
+      - webnet
+      - llmnet
+
+  llm:
+    build:
+      context: ./llm
+    container_name: llm
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - llmnet
+
+volumes:
+  ollama_data:
+
+networks:
+  webnet:
+    driver: bridge
+  llmnet:
+    driver: bridge

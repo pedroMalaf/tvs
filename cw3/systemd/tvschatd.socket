@@ -1,0 +1,19 @@
+# /etc/systemd/system/tvschat.socket
+
+[Unit]
+Description=tvschat Unix Domain Socket
+
+[Socket]
+# Onde o socket será criado
+ListenStream=/run/isel/tvschat/request
+
+# Socket acessível a root e membros de tvsgrp
+SocketUser=root
+SocketGroup=tvsgrp
+SocketMode=0660
+
+# Serviço ativado quando há uma ligação
+Service=tvschatd.service
+
+[Install]
+WantedBy=sockets.target
